@@ -15,6 +15,7 @@ import type { ResumeData, TemplateType, FontSizeType } from '@/types/resume.type
 interface ResumePreviewProps {
   data: ResumeData
   template: TemplateType
+  previewRef?: React.RefObject<HTMLDivElement | null>
   onTemplateChange: (template: TemplateType) => void
   onFontFamilyChange: (fontFamily: string) => void
   onFontSizeChange: (fontSize: FontSizeType) => void
@@ -29,6 +30,7 @@ const TEMPLATE_MAP = {
 export function ResumePreview({
   data,
   template,
+  previewRef,
   onTemplateChange,
   onFontFamilyChange,
   onFontSizeChange
@@ -106,6 +108,7 @@ export function ResumePreview({
 
       <div className='flex-1 overflow-auto bg-muted/10 p-6 flex justify-center'>
         <div
+          ref={previewRef}
           className='a4-page rounded-sm shadow-2xl border border-border/50 origin-top'
           style={{
             width: `${210 * (zoom / 100)}mm`,

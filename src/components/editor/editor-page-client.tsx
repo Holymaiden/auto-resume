@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useCallback, useEffect, useMemo } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { useForm, FormProvider } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -11,6 +11,7 @@ import { AppHeader } from '@/components/layout/app-header'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { ScrollArea } from '@/components/ui/scroll-area'
+import { Separator } from '@/components/ui/separator'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { PersonalInfoSection } from '@/components/editor/form-builder/personal-info-section'
 import { SummarySection } from '@/components/editor/form-builder/summary-section'
@@ -18,6 +19,10 @@ import { ExperienceSection } from '@/components/editor/form-builder/experience-s
 import { EducationSection } from '@/components/editor/form-builder/education-section'
 import { SkillsSection } from '@/components/editor/form-builder/skills-section'
 import { ResumePreview } from '@/components/editor/preview/resume-preview'
+import { ExportMenu } from '@/components/editor/export-menu'
+import { ATSCheckerPanel } from '@/components/ai/ats-checker-panel'
+import { JobMatchPanel } from '@/components/ai/job-match-panel'
+import { TranslateDialog } from '@/components/ai/translate-dialog'
 import { useResumeStore } from '@/stores/resume-store'
 import { resumeDataSchema } from '@/schemas/resume.schema'
 import type { ResumeData, TemplateType, FontSizeType } from '@/types/resume.types'
@@ -28,6 +33,7 @@ interface EditorPageClientProps {
 
 export function EditorPageClient({ resumeId }: EditorPageClientProps) {
   const router = useRouter()
+  const previewRef = useRef<HTMLDivElement>(null)
   const { resumes, updateResume, isHydrated } = useResumeStore()
 
   const resume = useMemo(() => resumes.find(r => r.id === resumeId), [resumes, resumeId])
@@ -137,10 +143,20 @@ export function EditorPageClient({ resumeId }: EditorPageClientProps) {
               placeholder='Resume title'
             />
           </div>
-          <Button size='sm' onClick={handleSave} className='gap-1.5'>
-            <Save className='h-3.5 w-3.5' />
-            Save
-          </Button>
+          <div className='flex items-center gap-2'>
+            <ATSCheckerPanel />
+            <JobMatchPanel />
+            <TranslateDialog />
+
+            <Separator orientation='vertical' className='h-5' />
+
+            <ExportMenu previewRef={previewRef} data={watchedData} />
+
+            <Button size='sm' onClick={handleSave} className='gap-1.5'>
+              <Save className='h-3.5 w-3.5' />
+              Save
+            </Button>
+          </div>
         </div>
 
         <div className='flex-1 flex overflow-hidden'>
@@ -192,6 +208,7 @@ export function EditorPageClient({ resumeId }: EditorPageClientProps) {
 
           <div className='flex-1 min-w-0'>
             <ResumePreview
+              previewRef={previewRef}
               data={watchedData}
               template={watchedData.template || 'modern'}
               onTemplateChange={handleTemplateChange}
