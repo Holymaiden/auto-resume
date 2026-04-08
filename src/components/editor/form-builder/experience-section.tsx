@@ -8,6 +8,8 @@ import { GripVertical, Plus, Trash2, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { EnhanceButton } from '@/components/ai/enhance-button'
+import { MicButton } from '@/components/ui/mic-button'
 import type { ResumeData } from '@/types/resume.types'
 
 export function ExperienceSection() {
@@ -55,6 +57,14 @@ function ExperienceItem({ index, onRemove }: { index: number; onRemove: () => vo
   })
 
   const isCurrentRole = watch(`experience.${index}.isCurrentRole`)
+
+  const handleVoiceBullet = useCallback(
+    (text: string) => {
+      const bullets = watch(`experience.${index}.bullets`) || []
+      setValue(`experience.${index}.bullets`, [...bullets, text])
+    },
+    [watch, setValue, index]
+  )
 
   return (
     <div className='rounded-lg border border-border bg-muted/20 p-3 space-y-3 relative group'>
@@ -115,7 +125,10 @@ function ExperienceItem({ index, onRemove }: { index: number; onRemove: () => vo
       </div>
 
       <div className='space-y-1.5'>
-        <Label className='text-[11px]'>Key Achievements</Label>
+        <div className='flex items-center justify-between'>
+          <Label className='text-[11px]'>Key Achievements</Label>
+          <MicButton onTranscript={handleVoiceBullet} />
+        </div>
         {watch(`experience.${index}.bullets`)?.map((_: string, bIdx: number) => (
           <div key={bIdx} className='flex items-center gap-1'>
             <span className='text-[10px] text-muted-foreground w-3'>&bull;</span>
@@ -123,6 +136,10 @@ function ExperienceItem({ index, onRemove }: { index: number; onRemove: () => vo
               className='h-7 text-xs flex-1'
               placeholder='Describe an achievement or responsibility...'
               {...register(`experience.${index}.bullets.${bIdx}`)}
+            />
+            <EnhanceButton
+              value={watch(`experience.${index}.bullets.${bIdx}`) || ''}
+              onApply={val => setValue(`experience.${index}.bullets.${bIdx}`, val)}
             />
             <Button
               type='button'

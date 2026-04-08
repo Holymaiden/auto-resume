@@ -1,6 +1,7 @@
 'use client'
 
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { Toaster } from 'sonner'
 
 import { TooltipProvider } from '@/components/ui/tooltip'
@@ -9,6 +10,16 @@ import { useResumeStore } from '@/stores/resume-store'
 import { useSettingsStore } from '@/stores/settings-store'
 
 export function Providers({ children }: { children: React.ReactNode }) {
+  const [queryClient] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          mutations: { retry: 1 },
+          queries: { staleTime: 5 * 60 * 1000 }
+        }
+      })
+  )
+
   const hydrateResumes = useResumeStore(s => s.hydrate)
   const hydrateSettings = useSettingsStore(s => s.hydrate)
 
@@ -18,18 +29,20 @@ export function Providers({ children }: { children: React.ReactNode }) {
   }, [hydrateResumes, hydrateSettings])
 
   return (
-    <TooltipProvider delayDuration={300}>
-      {children}
-      <SettingsModal />
-      <Toaster
-        theme='dark'
-        position='bottom-right'
-        toastOptions={{
-          className: 'border-border bg-card text-card-foreground'
-        }}
-        richColors
-        closeButton
-      />
-    </TooltipProvider>
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider delayDuration={300}>
+        {children}
+        <SettingsModal />
+        <Toaster
+          theme='dark'
+          position='bottom-right'
+          toastOptions={{
+            className: 'border-border bg-card text-card-foreground'
+          }}
+          richColors
+          closeButton
+        />
+      </TooltipProvider>
+    </QueryClientProvider>
   )
 }
